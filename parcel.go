@@ -89,47 +89,22 @@ func (s ParcelStore) SetStatus(number int, status string) error {
 }
 
 func (s ParcelStore) SetAddress(number int, address string) error {
-	row := s.db.QueryRow("select status from parcel where number = :number",
-		sql.Named("number", number))
-
-	var status string
-	err := row.Scan(&status)
+	_, err := s.db.Exec("update parcel set address = :address where number = :number and status = :status",
+		sql.Named("address", address), sql.Named("number", number), sql.Named("status", ParcelStatusRegistered))
 	if err != nil {
 		log.Println(err)
 		return err
 	}
-	if status == ParcelStatusRegistered {
-		_, err := s.db.Exec("update parcel set address = :address where number = :number",
-			sql.Named("address", address), sql.Named("number", number))
-		if err != nil {
-			log.Println(err)
-			return err
-		}
-		return nil
-	}
-
 	return nil
 }
 
 func (s ParcelStore) Delete(number int) error {
-	row := s.db.QueryRow("select status from parcel where number = :number",
-		sql.Named("number", number))
 
-	var status string
-	err := row.Scan(&status)
+	_, err := s.db.Exec("delete from parcel where number = :number and status = :status",
+		sql.Named("number", number), sql.Named("status", ParcelStatusRegistered))
 	if err != nil {
 		log.Println(err)
 		return err
 	}
-	if status == ParcelStatusRegistered {
-		_, err := s.db.Exec("delete from parcel where number = :number",
-			sql.Named("number", number))
-		if err != nil {
-			log.Println(err)
-			return err
-		}
-		return nil
-	}
-
 	return nil
 }
